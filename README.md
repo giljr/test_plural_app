@@ -1,24 +1,147 @@
-# README
+### 🧪 Testing Custom Portuguese Inflections in Rails
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+This guide walks you through creating a minimal Rails API app and configuring **custom pluralization and singularization rules** for Portuguese terms used in fiscal and administrative contexts.
 
-Things you may want to cover:
+```text
+TESTED: 
+rails -v # Rails 8.0.4
 
-* Ruby version
+ruby -v  # ruby 3.4.2 (2025-02-15 revision d2930f8e7a) +PRISM [x86_64-linux]
+```
+---
 
-* System dependencies
+#### 1. Create a new Rails API application
 
-* Configuration
+```ruby
+rails new inflect_app --api
+cd inflect_app
+code .
+bundle install
+```
 
-* Database creation
+#### 2. Configure the Inflector Rules
 
-* Database initialization
+Open the file:
+```ruby
+config/initializers/inflections.rb
+```
+Replace its content with:
+```ruby
+# frozen_string_literal: true
 
-* How to run the test suite
+# 🇧🇷 Regras de inflexões em português (pt-BR) - sem acentuação crítica
+# Aplicáveis a termos comuns em domínios fiscais e tributários
+ActiveSupport::Inflector.inflections(:en) do |inflect|
+  # --- PLURALIZAÇÃO ---
+  inflect.plural(/ao$/i,  "oes")  # infração → infrações, autorização → autorizações, órgão → órgãos
+  inflect.plural(/al$/i,  "ais")  # fiscal → fiscais, municipal → municipais
+  inflect.plural(/el$/i,  "eis")  # papel → papeis de administração, cordel → cordéis
+  inflect.plural(/ol$/i,  "ois")  # farol contábil → faróis contábeis
+  inflect.plural(/m$/i,   "ns")   # armazém → armazéns, contribuinte → contribuintes
+  inflect.plural(/r$/i,   "res")  # auditor → auditores, gestor → gestores, devedor → devedores
+  inflect.plural(/se$/i,  "ses")  # análise → análises, base → bases, fase → fases
+  inflect.plural(/l$/i,   "is")   # abril → abris, barril → barris, combustível → combustíveis
 
-* Services (job queues, cache servers, search engines, etc.)
+  # --- SINGULARIZAÇÃO ---
+  inflect.singular(/oes$/i, "ao") # infrações → infração, autorizações → autorização, órgãos → órgão
+  inflect.singular(/ais$/i, "al") # fiscais → fiscal, municipais → municipal
+  inflect.singular(/eis$/i, "el") # papéis → papel, cordéis → cordel
+  inflect.singular(/ois$/i, "ol") # faróis → farol
+  inflect.singular(/ns$/i,  "m")  # armazéns → armazém, contribuintes → contribuinte
+  inflect.singular(/res$/i, "r")  # auditores → auditor, gestores → gestor
+  inflect.singular(/ses$/i, "s")  # análises → análise, bases → base
+  inflect.singular(/is$/i,  "l")  # combustíveis → combustível
 
-* Deployment instructions
+  # --- IRREGULARES ---
+  inflect.irregular "cidadao", "cidadaos"
+  inflect.irregular "orgao", "orgaos"
+  inflect.irregular "consul", "consules"
+  inflect.irregular "contabil", "contabeis"
+  inflect.irregular "analise", "analises"
+end
+```
+#### 3. Generate Test Models
 
-* ...
+Run these commands to create models that trigger your inflection rules:
+
+```ruby
+rails g model infracao descricao:string
+rails g model fiscal nome:string
+rails g model papel tipo:string
+rails g model farol_contabil status:string
+rails g model consul pais:string
+rails g model contribuinte nome:string
+rails g model auditor nivel:string
+rails g model analise resultado:string
+rails g model painel_fiscal ativo:boolean
+rails g model valor total:decimal
+rails g model painel view:string
+rails g model usuario_comum nome:string
+rails g model observer_farol log:string
+rails g model analise content:string
+rails g model combustivel cota:string
+rails g model orgao lotacao:string
+rails g model cidadao nome:string
+rails g model gertor nome:string
+```
+
+This will generate model files under `app/models` using the custom pluralization logic you defined.
+
+#### 4. Verify the Inflections
+
+As you know, in Rails conventions, the `model` name is `singular`, and the corresponding `database` table name is `plural`.
+
+To verify the plural forms generated, check the file names inside the `db/migrate` folder — the table names there reflect how Rails applied your custom pluralization rules.
+
+To confirm that the rules are working, run the Rails console:
+```bash
+rails console
+```
+Then test a few examples interactively:
+```ruby
+"fiscal".pluralize     # => "fiscais"
+"analise".pluralize    # => "analises"
+"contabil".pluralize   # => "contabeis"
+"consul".pluralize     # => "consules"
+"orgao".pluralize      # => "orgaos"
+"auditor".pluralize    # => "auditores"
+"infraçao".pluralize   # => "infrações"
+```
+
+And check the reverse:
+```ruby
+"fiscais".singularize  # => "fiscal"
+"analises".singularize # => "analise"
+"consules".singularize # => "consul"
+"orgaos".singularize   # => "orgao"
+```
+
+#### 5. Delete Test Models (Optional)
+
+If you just created the models for testing and want to clean up your app:
+```ruby
+rails d model infracao descricao:string
+rails d model fiscal nome:string
+rails d model papel tipo:string
+rails d model farol_contabil status:string
+rails d model consul pais:string
+rails d model contribuinte nome:string
+rails d model auditor nivel:string
+rails d model analise resultado:string
+rails d model painel_fiscal ativo:boolean
+rails d model valor total:decimal
+rails d model painel view:string
+rails d model usuario_comum nome:string
+rails d model observer_farol log:string
+rails d model analise content:string
+rails d model combustivel cota:string
+rails d model orgao lotacao:string
+rails d model cidadao nome:string
+rails d model gertor nome:string
+```
+
+#### ✅ Done
+
+You now have a Rails API configured with custom inflection rules for Portuguese (pt-BR) nouns — especially useful for applications in fiscal, administrative, or legal domains.
+
+#### 💡 Tip: You can extend these rules for verbs or adjectives by adding more regex patterns to inflections.rb.
