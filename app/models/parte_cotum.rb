@@ -1,0 +1,2 @@
+class ParteCotum < ApplicationRecord
+end

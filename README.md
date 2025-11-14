@@ -78,11 +78,14 @@ rails g model valor total:decimal
 rails g model painel view:string
 rails g model usuario_comum nome:string
 rails g model observer_farol log:string
-rails g model analise content:string
+rails g model processo_analise content:string
 rails g model combustivel cota:string
-rails g model orgao lotacao:string
+rails g model cod_orgao lotacao:string
 rails g model cidadao nome:string
-rails g model gertor nome:string
+rails g model gestor nome:string
+rails g model arrecadação_parcial quantum:decimal
+rails g model nota_legal premio:decimal
+rails g model minicipio_cota percentual:decimal
 ```
 
 This will generate model files under `app/models` using the custom pluralization logic you defined.
@@ -127,17 +130,61 @@ rails d model farol_contabil status:string
 rails d model consul pais:string
 rails d model contribuinte nome:string
 rails d model auditor nivel:string
-rails d model analise resultado:string
+rails d model ultima_analise resultado:string
 rails d model painel_fiscal ativo:boolean
 rails d model valor total:decimal
 rails d model painel view:string
 rails d model usuario_comum nome:string
 rails d model observer_farol log:string
-rails d model analise content:string
+rails d model processo_analise content:string
 rails d model combustivel cota:string
-rails d model orgao lotacao:string
+rails d model cod_orgao lotacao:string
 rails d model cidadao nome:string
-rails d model gertor nome:string
+rails d model gestor nome:string
+rails d model arrecadação_parcial quantum:decimal
+rails d model nota_legal premio:decimal
+rails d model parte_quota percentual:decimal
+rails d model minicipio_cota percentual:decimal
+```
+
+
+**👉️ Reserved Words**: 
+
+Consider the following output:
+```ruby
+rails g model analise content:string
+      invoke  active_record
+The name 'Analise' is either already used in your application or reserved by Ruby on Rails. Please choose an alternative or use --skip-collision-check or --force to skip this check and run this generator again.
+```
+In situations like this, it’s best **not** to rely on inflection rules such as:
+
+~~inflect.irregular 'analise', 'analises'~~
+
+Some words cause conflicts because **Rails treats them as reserved** or already **mapped internally**.
+
+A **better approach** is to use **compound names**, for example:
+```ruby
+rails g model ultima_analise resultado:string
+```
+Using composed words *avoids naming collision*s and keeps your models *semantically clear*.
+
+Here are the **Ruby reserved words, Rails Internals namespaces, ActiveRecord names** keywords:
+```
+| ENCODING     | elsif    | redo     | while       |
+| LINE         | end      | rescue   | yield       |
+| FILE         | ensure   | retry    | application |
+| BEGIN        | false    | return   | controller  |
+| END          | for      | self     | mail        |
+| alias        | if       | super    | models      |
+| and          | in       | then     | resource    |
+| begin        | module   | true     | assets      |
+| break        | next     | undef    | test        |
+| case         | nil      | unless   | defined?    |
+| class        | yes      | until    | do          |
+| def          | or       | when     | else        |
+| applications | model    | mailers  | controllers |
+| resources    | app      | tests    | not         |
+| index        | type     | id       | analise     |
 ```
 
 #### ✅ Done
